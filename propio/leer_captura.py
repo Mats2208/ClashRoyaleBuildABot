@@ -15,20 +15,26 @@ partida se leen en orden, así el seguimiento de cartas y tropas funciona igual
 que en vivo.
 """
 
+# Es una herramienta de terminal: imprime a propósito.
+# ruff: noqa: T201
+
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
-import numpy as np
 
 from clashroyalebuildabot.api.schemas import BattleOut, ButtonOut
 from clashroyalebuildabot.bot.visualizer import Visualizer
 from clashroyalebuildabot.detectors.state_reader import StateReader
 from clashroyalebuildabot.game import ScreenName
 from clashroyalebuildabot.game.cards import Cards
+
+if TYPE_CHECKING:
+    import numpy as np
 
 MAZO_POR_DEFECTO = (
     "archers,goblin_barrel,baby_dragon,cannon,knight,minipekka,musketeer,witch"
@@ -47,7 +53,9 @@ def leer_rgb(ruta: Path) -> np.ndarray:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("capturas", nargs="+", type=Path)
-    p.add_argument("--mazo", default=MAZO_POR_DEFECTO, help="8 cartas separadas por coma")
+    p.add_argument(
+        "--mazo", default=MAZO_POR_DEFECTO, help="8 cartas separadas por coma"
+    )
     p.add_argument("--salida", type=Path, default=Path("propio/salidas"))
     args = p.parse_args()
 
@@ -70,21 +78,29 @@ def main() -> None:
             continue
         anotada = vis._annotate_image(imagen, estado)
         destino = args.salida / ruta.stem
-        cv2.imwrite(f"{destino}_anotada.png", cv2.cvtColor(anotada, cv2.COLOR_RGB2BGR))
+        cv2.imwrite(
+            f"{destino}_anotada.png", cv2.cvtColor(anotada, cv2.COLOR_RGB2BGR)
+        )
         en_batalla = estado.screen == ScreenName.IN_GAME
         datos = {
             "pantalla": estado.screen.name,
-            "batalla": BattleOut.of(estado).model_dump(mode="json") if en_batalla else None,
-            "botones": [ButtonOut.of(b).model_dump(mode="json") for b in estado.buttons],
+            "batalla": BattleOut.of(estado).model_dump(mode="json")
+            if en_batalla
+            else None,
+            "botones": [
+                ButtonOut.of(b).model_dump(mode="json") for b in estado.buttons
+            ],
         }
-        Path(f"{destino}.json").write_text(json.dumps(datos, indent=2, ensure_ascii=False))
+        Path(f"{destino}.json").write_text(
+            json.dumps(datos, indent=2, ensure_ascii=False)
+        )
         resumen = (
             f"elixir {estado.elixir}, mano {[c.name if c else None for c in estado.cards[1:]]}, "
             f"{len(estado.allies)} aliados, {len(estado.enemies)} enemigos"
             if en_batalla
             else f"botones {[b.name for b in estado.buttons]}"
         )
-        print(f"{ruta.name}: {estado.screen.name} — {resumen}")
+        print(f"{ruta.name}: {estado.screen.name}: {resumen}")
 
 
 if __name__ == "__main__":
