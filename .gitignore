@@ -22,3 +22,5 @@ crbab-venv/
 .ruff_cache/
 .coverage
 htmlcov/
+# Propio: capturas y salidas locales
+/propio/salidas/
