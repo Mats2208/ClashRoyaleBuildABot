@@ -19,13 +19,29 @@ Propuesta de mejoras: [PROPUESTA.md](PROPUESTA.md).
 | ADB y los 13 modelos (`uv run python main.py install`) | en `platform-tools/` y `models/` (ignorados por git) |
 | Emulador `clash`: Android 14 + Google Play, 720x1280, 4 núcleos, 4 GB, WHPX | creado y probado |
 | SDK + JDK portables, sin Android Studio | `%LOCALAPPDATA%\Android\Sdk` y `%LOCALAPPDATA%\Android\jdk` |
-| Clash Royale en el emulador | **falta**: iniciar sesión en Google y descargarlo (pasos abajo) |
-| Primera partida con el bot | falta |
+| Clash Royale en el emulador de Android Studio | **no abre** (ver abajo) |
+| Primera partida con el bot | falta: necesita un celular Android o BlueStacks/MuMu |
+
+## Clash Royale no abre en el emulador de Android Studio (2026-12-20)
+
+La versión 17.456.261206 (diciembre 2026) se instala desde la Play Store pero se cierra al abrir. En
+`adb logcat` el error sale al cargar la biblioteca nativa de la protección del juego (paquete ofuscado
+`gfsqezd`, código `02`), justo después de leer `/sys/fs/selinux/enforce` y `/proc/net/unix`: es la
+protección de Supercell que rechaza este emulador. Le pasa a otros: issue #297 de Pbatch (diciembre 2026).
+La documentación de arriba todavía dice que este emulador sirve; quedó vieja. No se intenta engañar a la
+protección.
+
+Alternativas donde el juego corre normalmente y el bot llega por ADB:
+
+1. **Un celular Android** (lo más confiable): depuración USB o inalámbrica, ver `docs/phone-connection.md`.
+   El bot pone la pantalla en 720x1280 mientras juega y la devuelve al parar.
+2. **BlueStacks 5 o MuMu Player**: activar ADB en sus ajustes, pantalla vertical 720x1280, y poner su
+   serial (`127.0.0.1:5555` o el que muestren) en `adb.device_serial`. El bot no lo documenta, pero usa ADB común.
 
 ## Lo que falta hacer a mano (una sola vez)
 
-1. Abrir el emulador: `propio\iniciar_emulador.cmd` (o ya está abierto).
-2. En la Play Store del emulador, iniciar sesión con la cuenta de Google **descartable** e instalar Clash Royale.
+1. Tener el dispositivo (celular o BlueStacks/MuMu) conectado: `platform-tools/adb.exe devices` lo tiene que listar.
+2. Iniciar sesión con la cuenta de Google **descartable** e instalar Clash Royale.
 3. Abrir el juego, hacer el tutorial y poner el idioma en **inglés** (Settings → Language). El bot lee los botones en inglés.
 4. Vincular la cuenta de Supercell descartable si querés conservarla.
 5. Armar en el juego el mazo que va a usar el bot. El de fábrica es:
